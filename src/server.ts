@@ -35,6 +35,9 @@ app.listen(PORT,()=>{
     
 })
 
+app.get("/api/health", (req, res) => {
+  res.status(200).json({ status: "ok" });
+});
 app.use("/api/requests",requestRoutes);
 app.use("/api/contacts",contactRoutes);
 app.use("/api/auth",authRoutes);
