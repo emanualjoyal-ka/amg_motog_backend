@@ -48,8 +48,8 @@ const RequestSchema=new mongoose.Schema<Request>({
     condition:{
         type:String,
         required:true,
-        enum:["OEM ( Original )","Used","Any available"],
-        default:"Any available"
+        enum:["OEM ( Original )","Used","Any Available"],
+        default:"Any Available"
     },
     image:{
         type:String,

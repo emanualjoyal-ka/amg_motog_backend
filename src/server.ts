@@ -5,16 +5,18 @@ import requestRoutes from "./routes/requestRoutes.js"
 import contactRoutes from "./routes/contactRoutes.js"
 import authRoutes from "./routes/authRoutes.js"
 import cookieParser from "cookie-parser";
+import cors from "cors";
 
 
 dotenv.config();
 
 const app=express();
+app.use(cors({ origin:process.env.CLIENT_URL, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
 
 const PORT=process.env.PORT || 3000;
-const MONGO_URI=process.env.MONGO_URI || "";
+const MONGO_URI=process.env.MONGO_URI;
 
 if (!MONGO_URI) {
     console.log("❌ MONGO_URI is not defined in environment variables");
