@@ -11,7 +11,7 @@ export const CreateRequest=async (req:Request,res:Response)=>{
         const imageUrl=req.file?.path;
         const imageId=req.file?.filename;
         
-        if(!imageUrl || !fullName || !phone || !bikeBrand || !bikeModel || !year || !partName || !condition || !address || !description){
+        if(!fullName || !phone || !bikeBrand || !bikeModel || !partName || !address){
             return res.status(400).json({success:false,error:"All fields are reuired"});
         }
         
