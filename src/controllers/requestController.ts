@@ -2,6 +2,8 @@ import { Request, Response } from "express";
 import requestSchema from "../models/requestSchema.js";
 import sendNotification from "../middleware/nodemailerConfig/requestNotify.js";
 import cloudinary from "../middleware/cloudinaryConfig/cloudinaryConfig.js";
+import {v4 as uuidv4} from "uuid";
+import { sendTelegramNotification } from "../utility/telegram.js";
 
 
 export const CreateRequest=async (req:Request,res:Response)=>{
@@ -12,8 +14,10 @@ export const CreateRequest=async (req:Request,res:Response)=>{
         const imageId=req.file?.filename;
         
         if(!fullName || !phone || !bikeBrand || !bikeModel || !partName || !address){
-            return res.status(400).json({success:false,error:"All fields are reuired"});
+            return res.status(400).json({success:false,error:"All fields are required"});
         }
+
+        const orderId="AMG-"+uuidv4().slice(0,8).toUpperCase()
         
         const request=await requestSchema.create({
             fullName:fullName,
@@ -26,10 +30,12 @@ export const CreateRequest=async (req:Request,res:Response)=>{
             address:address,
             description:description,
             image:imageUrl,
-            imageId:imageId
+            imageId:imageId,
+            orderId:orderId
         })
 
         sendNotification(request);
+        sendTelegramNotification(request);
 
         res.status(201).json({success:true,data:request});    
         
@@ -79,5 +85,23 @@ export const deleteRequest=async (req:Request,res:Response)=>{
         return res.status(200).json({ success: true, message: "Request deleted successfully" });
     } catch (error) {
     res.status(500).json({ success: false, error: "SERVER ERROR" });
+    }
+}
+
+
+export const trackOrder=async (req:Request,res:Response)=>{
+    try {
+        const {orderId}=req.params;
+
+        const order=await requestSchema.findOne({orderId})
+
+        if(!order){
+            return res.status(404).json({success:false,error:"Order not found"})
+        }
+
+        res.status(200).json({success:true,data:order})
+
+    } catch (error) {
+        res.status(500).json({success:false,error:"SERVER ERROR"})
     }
 }
