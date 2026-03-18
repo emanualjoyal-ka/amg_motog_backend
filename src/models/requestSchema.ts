@@ -13,6 +13,8 @@ export interface Request extends mongoose.Document{
     imageId:string;
     address:string;
     description:string;
+    orderId:string;
+    status:string;
 }
 
 
@@ -55,7 +57,7 @@ const RequestSchema=new mongoose.Schema<Request>({
         type:String,
     },
     imageId:{
-        type:String
+        type:String,
     },
     address:{
         type:String,
@@ -65,6 +67,23 @@ const RequestSchema=new mongoose.Schema<Request>({
     description:{
         type:String,
         trim:true
+    },
+    orderId:{
+        type:String,
+        unique:true
+    },
+    status:{
+         type: String,
+    enum: [
+      "Request Received",
+      "Searching Part",
+      "Price Confirmed",
+      "Part Purchased",
+      "Packed",
+      "Shipped",
+      "Delivered"
+    ],
+    default: "Request Received"
     }
 },
 {
