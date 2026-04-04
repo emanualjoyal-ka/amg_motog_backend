@@ -9,6 +9,8 @@ import { sendTelegramNotification } from "../utility/telegram.js";
 export const CreateRequest=async (req:Request,res:Response)=>{
     try {
         const {fullName,phone,bikeBrand,bikeModel,year,partName,condition,address,description}=req.body;
+          
+        
         
         const imageUrl=req.file?.path;
         const imageId=req.file?.filename;
