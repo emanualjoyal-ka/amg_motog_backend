@@ -119,7 +119,7 @@ export const LoginAdmin=async (req:Request,res:Response)=>{
             maxAge: 7*24*60*60*1000,
         })
 
-        res.json({success:true,email:adminExist.email,userName:adminExist.userName,accessToken:accesstoken,message:"Logged in Successfully"})
+        res.json({success:true,email:adminExist.email,userName:adminExist.userName,role:adminExist.role,accessToken:accesstoken,message:"Logged in Successfully"})
 
     } catch (error) {
         res.status(500).json({success:false,error:"SERVER ERROR"})
@@ -168,6 +168,16 @@ export const refreshToken=async (req:Request,res:Response)=>{
     try {
         const refreshtoken = req.cookies.refreshToken;  // fixed: was destructuring as {refreshtoken}
         if(!refreshtoken){
+            res.clearCookie("accessToken",{
+                httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+            });
+      res.clearCookie("refreshToken", {
+        httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+      });
             return res.status(401).json({success:false,message:"Refresh token not found"})
         }
 
@@ -177,11 +187,31 @@ export const refreshToken=async (req:Request,res:Response)=>{
         })
 
         if(!session){
+               res.clearCookie("accessToken",{
+                httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+            });
+      res.clearCookie("refreshToken", {
+        httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+      });
             return res.status(403).json({success:false,message:"Expired session, Login again"})
         }
 
         jwt.verify(refreshtoken, REFRESH_TOKEN, (err: jwt.VerifyErrors | null, decoded: string | jwt.JwtPayload | undefined) => {
             if(err){
+                   res.clearCookie("accessToken",{
+                httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+            });
+      res.clearCookie("refreshToken", {
+        httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+      });
                 return res.status(403).json({success:false,message:"Expired refresh token"})
             }
             const payload = decoded as jwt.JwtPayload
@@ -206,6 +236,16 @@ export const refreshToken=async (req:Request,res:Response)=>{
             res.json({ success: true, accessToken: newAccessToken });
         })
     } catch (error) {
+           res.clearCookie("accessToken",{
+                httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+            });
+      res.clearCookie("refreshToken", {
+        httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "strict",
+      });
         res.status(500).json({success:false,error:error instanceof Error ? error.message : "SERVER ERROR"})
     }
 }
@@ -213,6 +253,12 @@ export const refreshToken=async (req:Request,res:Response)=>{
 
 export const getAllAdmins=async (req:Request,res:Response)=>{
     try {
+
+        const userRole = req.user?.role;
+        if (userRole !== "superadmin") {
+            return res.status(403).json({ success: false, error: "Only superadmins can view all admins" });
+        }
+
         const admins=await adminSchema.find().select("-password")
         if(!admins || admins.length === 0){
             return res.status(404).json({success:false,error:"No admins found"})
@@ -252,3 +298,22 @@ export const getloginLogs=async(req:Request,res:Response)=>{
         res.status(500).json({success:false,error:"SERVER ERROR"})
     }
 }
+
+
+export const getCurrentAdmin = async (req: Request, res: Response) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+
+    const user = req.user;
+
+    res.status(200).json({
+      email: user.email,
+      userName: user.user,
+      role: user.role,
+    });
+  } catch (error) {
+    res.status(401).json({ message: "Not authenticated" });
+  }
+};
