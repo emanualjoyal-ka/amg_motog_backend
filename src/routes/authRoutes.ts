@@ -1,5 +1,5 @@
 import {Router} from "express"
-import { createAdmin, deleteAnAdmin, getAllAdmins, getloginLogs, LoginAdmin, LogoutAdmin, refreshToken } from "../controllers/AuthController.js";
+import { createAdmin, deleteAnAdmin, getAllAdmins, getCurrentAdmin, getloginLogs, LoginAdmin, LogoutAdmin, refreshToken } from "../controllers/AuthController.js";
 import { AuthMiddleware } from "../middleware/AuthMiddleware.js";
 
 
@@ -12,5 +12,6 @@ router.post("/refresh",refreshToken);
 router.get("/all-admins",AuthMiddleware,getAllAdmins);
 router.delete("/:id",AuthMiddleware,deleteAnAdmin);
 router.get("/get-logs",AuthMiddleware,getloginLogs);
+router.get("/me",AuthMiddleware,getCurrentAdmin);
 
 export default router;
