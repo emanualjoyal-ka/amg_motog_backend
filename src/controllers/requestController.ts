@@ -49,7 +49,7 @@ export const CreateRequest=async (req:Request,res:Response)=>{
 
 export const getAllRequests = async (req: Request, res: Response) => {
   try {
-    const requests = await requestSchema.find({});
+    const requests = await requestSchema.find({}).sort({ createdAt: -1 });
     if(!requests){
         return res.status(404).json({success:false,error:"No Requests found"})
     }
