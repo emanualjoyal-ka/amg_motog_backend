@@ -259,7 +259,7 @@ export const getAllAdmins=async (req:Request,res:Response)=>{
             return res.status(403).json({ success: false, error: "Only superadmins can view all admins" });
         }
 
-        const admins=await adminSchema.find().select("-password")
+        const admins=await adminSchema.find().select("-password").sort({createdAt:-1});
         if(!admins || admins.length === 0){
             return res.status(404).json({success:false,error:"No admins found"})
         }
