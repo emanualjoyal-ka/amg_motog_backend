@@ -15,6 +15,9 @@ export interface Request extends mongoose.Document{
     description:string;
     orderId:string;
     status:string;
+    price:number;
+    cost:number;
+    profit:number;
 }
 
 
@@ -52,6 +55,18 @@ const RequestSchema=new mongoose.Schema<Request>({
         required:true,
         enum:["OEM ( Original )","Used","Any Available"],
         default:"Any Available"
+    },
+    price:{
+        type:Number,
+        default:0
+    },
+    cost:{
+        type:Number,
+        default:0
+    },
+    profit:{
+        type:Number,
+        default:0
     },
     image:{
         type:String,

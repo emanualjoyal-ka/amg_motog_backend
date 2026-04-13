@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import requestRoutes from "./routes/requestRoutes.js"
 import contactRoutes from "./routes/contactRoutes.js"
 import authRoutes from "./routes/authRoutes.js"
+import dashBoardRoutes from "./routes/dashboardRoutes.js"
 import cookieParser from "cookie-parser";
 import cors from "cors";
 
@@ -35,11 +36,12 @@ app.listen(PORT,()=>{
     
 })
 
-app.get("/api/health", (req, res) => {
+app.get("/api/health", (_req, res) => {
   res.status(200).json({ status: "ok" });
 });
 app.use("/api/requests",requestRoutes);
 app.use("/api/contacts",contactRoutes);
 app.use("/api/auth",authRoutes);
+app.use("/api/dashboard",dashBoardRoutes);
 
 
