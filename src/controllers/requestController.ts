@@ -47,11 +47,14 @@ export const CreateRequest=async (req:Request,res:Response)=>{
 }
 
 
-export const getAllRequests = async (req: Request, res: Response) => {
+export const getAllRequests = async (_req: Request, res: Response) => {
   try {
     const requests = await requestSchema.find({}).sort({ createdAt: -1 });
-    if(!requests){
-        return res.status(404).json({success:false,error:"No Requests found"})
+    if (requests.length === 0) {
+      return res.status(404).json({
+        success: false,
+        error: "No Requests found",
+      });
     }
     res.status(200).json({ success: true, data: requests });
   } catch (error) {
