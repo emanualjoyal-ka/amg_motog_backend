@@ -7,7 +7,6 @@ const router=Router();
 
 router.post("/",upload.single("image"),CreateRequest);
 router.get("/",AuthMiddleware,getAllRequests);
-// router.get("/",getAllRequests);
 router.get("/:id",AuthMiddleware,getRequest);
 router.delete("/:id",AuthMiddleware,deleteRequest);
 router.get("/track/:orderId",trackOrder);
